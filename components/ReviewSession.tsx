@@ -11,6 +11,7 @@ import { formatPhonetic } from "@/lib/format/phonetic";
 import { useSyncDataVersion } from "@/lib/data/data-version";
 import { ApiError } from "@/lib/data";
 import { useData } from "@/lib/data/use-data";
+import type { DictionaryDefinition } from "@/lib/data/types";
 
 type Rating = "again" | "hard" | "good" | "easy";
 type Mode = "review" | "new";
@@ -119,7 +120,7 @@ interface Review {
   word: {
     word: string;
     translation: string;
-    definitions: string[];
+    definitions: DictionaryDefinition[];
     examples: string[];
     phonetic?: string;
     audioUrl?: string;
@@ -995,19 +996,27 @@ export function ReviewSession() {
                 </div>
 
                 {currentReview?.word?.definitions.length > 0 && (
-                  <div className="text-left text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                    {currentReview?.word?.definitions.slice(0, 3).map((def: string, i: number) => (
-                      <p key={i} className="text-gray-700 dark:text-gray-300">{def}</p>
-                    ))}
-                  </div>
-                )}
-
-                {currentReview?.word?.examples.length > 0 && (
-                  <div className="text-left text-sm text-gray-500 dark:text-gray-400 italic space-y-1">
-                    {currentReview?.word?.examples.slice(0, 2).map((ex: string, i: number) => (
-                      <p key={i} className="text-gray-700 dark:text-gray-300">
-                        {`"${ex}"`}
-                      </p>
+                  <div className="text-left text-sm text-gray-600 dark:text-gray-300 space-y-2">
+                    {currentReview?.word?.definitions.slice(0, 3).map((def: DictionaryDefinition, i: number) => (
+                      <div key={i} className="space-y-1 pl-3 border-l-2 border-gray-200 dark:border-gray-700">
+                        <div className="flex items-baseline gap-2">
+                          {def.partOfSpeech && (
+                            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium capitalize">
+                              {def.partOfSpeech}
+                            </span>
+                          )}
+                          <p className="text-gray-700 dark:text-gray-300">{def.definition}</p>
+                        </div>
+                        {def.examples.length > 0 && (
+                          <div className="text-left text-sm text-gray-500 dark:text-gray-400 italic space-y-1 pl-2">
+                            {def.examples.slice(0, 2).map((ex: string, exIdx: number) => (
+                              <p key={exIdx} className="text-gray-600 dark:text-gray-300">
+                                {`"${ex}"`}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}

@@ -20,6 +20,7 @@
   <img src="https://img.shields.io/github/issues/zesov/vocLeap?style=flat-square" alt="GitHub issues">
   <img src="https://img.shields.io/github/license/zesov/vocLeap?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/PWA-ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="PWA Ready">
+  <img src="https://img.shields.io/badge/Product%20Hunt-launch-FF6B6B?style=flat-square&logo=producthunt&logoColor=white" alt="Product Hunt Launch">
 </p>
 
 <p align="center">
@@ -46,7 +47,7 @@ Most vocabulary apps either lock your data behind a subscription, require an acc
 
 ---
 
-## Features at a Glance
+## ✨ Key Features
 
 | Feature | Details |
 |---------|---------|
@@ -58,6 +59,16 @@ Most vocabulary apps either lock your data behind a subscription, require an acc
 | **Word Management** | Batch import (txt/json/csv) • Sortable cards • Phonetic display |
 | **PWA** | Service worker caching • Install prompt • Offline review capability |
 | **Timezone-Aware** | Due dates calculated at local midnight, wherever you are |
+
+---
+
+## 🎯 Perfect For
+
+- **Language learners** who want a clean, distraction-free SRS tool
+- **Privacy-conscious users** who want full control over their learning data
+- **Developers** who want to self-host and customize their vocabulary app
+- **Offline-first workflows** — commute, travel, or spotty connections
+- **Teams & educators** who need a deployable vocabulary platform
 
 ---
 
@@ -105,7 +116,7 @@ Open **http://localhost:3000**, sign up, and start saving words. The local SQLit
 ## Project Structure
 
 ```
-vocleap/
+vacleap/
 ├── app/                    # Next.js App Router
 │   ├── (public)/          # Home, Dictionary, Login, Signup
 │   ├── (app)/             # Protected: Review, Words, History, Settings
@@ -148,6 +159,16 @@ vocleap/
 - **[Contributing](CONTRIBUTING.md)** — Development setup, conventions, PR checklist
 - **[Security Policy](SECURITY.md)** — Responsible disclosure
 - **[Changelog](CHANGELOG.md)** — Version history
+
+---
+
+## 🛡️ Privacy & Security
+
+- **Zero tracking** — No analytics by default. Vercel Analytics is opt-in only.
+- **Local-first** — Your words live in your SQLite database, not our servers.
+- **scrypt hashing** — Passwords use CPU-hard scrypt (N=16384, r=8, p=1).
+- **Session security** — HttpOnly, SameSite=Lax cookies with SHA-256 token hashes.
+- **Rate limiting** — Auth endpoints protected against brute force.
 
 ---
 
@@ -232,4 +253,10 @@ Copyright (c) 2024-present Gavin
 
 <p align="center">
   Made with ❤️ by <a href="https://github.com/zesov">Gavin</a> and contributors
+</p>
+
+<p align="center">
+  <a href="https://producthunt.com/posts/vocleap">
+    <img src="https://api.producthunt.com/widgets/embed-image/v1/0.svg?post_id=0&theme=light" alt="Vocleap on Product Hunt" width="250">
+  </a>
 </p>

@@ -7,6 +7,7 @@ import {
   type SettingsPayload,
   type WordPayload,
 } from "./types";
+import type { DictionaryDefinition } from "../data/types";
 
 export interface PullPage {
   words: WordPayload[];
@@ -16,7 +17,25 @@ export interface PullPage {
   nextCursor: SyncCursor;
 }
 
-function parseJsonArray(value: unknown): string[] {
+function parseJsonArray(value: unknown): DictionaryDefinition[] {
+  if (value === null || value === undefined) return [];
+  try {
+    const parsed = JSON.parse(String(value));
+    if (!Array.isArray(parsed)) return [];
+    // Backward compat: check if it's the old string[] format or new DictionaryDefinition[] format
+    if (parsed.length === 0) return [];
+    if (typeof parsed[0] === "string") {
+      // Old format: string[] - convert to DictionaryDefinition[] for consistency
+      return parsed.map((s: string) => ({ partOfSpeech: "", definition: s, examples: [] }));
+    }
+    // New format: DictionaryDefinition[]
+    return parsed as DictionaryDefinition[];
+  } catch {
+    return [];
+  }
+}
+
+function parseJsonStringArray(value: unknown): string[] {
   if (value === null || value === undefined) return [];
   try {
     const parsed = JSON.parse(String(value));
@@ -111,7 +130,7 @@ export async function pullPage(
     word: str(row.word),
     translation: str(row.translation),
     definitions: parseJsonArray(row.definitions),
-    examples: parseJsonArray(row.examples),
+    examples: parseJsonStringArray(row.examples),
     phonetic: nullableStr(row.phonetic),
     audioUrl: nullableStr(row.audio_url),
     sourceLanguage: str(row.source_language) || "en",

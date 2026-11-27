@@ -1,6 +1,8 @@
 export type SyncEntity = "word" | "review" | "history" | "settings";
 export type SyncOpKind = "upsert" | "delete";
 
+import type { DictionaryDefinition } from "@/lib/data/types";
+
 export interface SyncOp {
   opId: string;
   entity: SyncEntity;
@@ -33,7 +35,7 @@ export interface WordPayload {
   serverId: number | null;
   word: string;
   translation: string;
-  definitions: string[];
+  definitions: DictionaryDefinition[];
   examples: string[];
   phonetic: string | null;
   audioUrl: string | null;

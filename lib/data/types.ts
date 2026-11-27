@@ -7,7 +7,7 @@ export interface WordRecord {
   uuid: string;
   word: string;
   translation: string;
-  definitions: string[];
+  definitions: DictionaryDefinition[];
   examples: string[];
   phonetic?: string;
   audioUrl?: string;

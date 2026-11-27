@@ -3,6 +3,7 @@ import {
   getDueReviews, getReview, createOrUpdateReview, addReviewHistory,
   getReviewStats, getReviewHistory, getReviewHistoryPage, getUserAlgorithm,
   Review, getNewWords, assertWordOwned,
+  parseDefinitions,
 } from "@/lib/db/operations";
 import {
   resolveFsrsState,
@@ -119,7 +120,7 @@ export async function GET(request: NextRequest) {
             id: r.word_id,
             word: r.word,
             translation: r.translation,
-            definitions: JSON.parse(String(r.definitions || "[]")),
+            definitions: parseDefinitions(r.definitions),
             examples: JSON.parse(String(r.examples || "[]")),
             phonetic: r.phonetic ?? undefined,
             audioUrl: r.audio_url ?? undefined,
