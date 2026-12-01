@@ -139,7 +139,7 @@ export default function NavBar({ initialUser = null }: NavBarProps) {
                   </label>
                 )}
                 <span
-                  className="max-w-[160px] truncate text-sm text-gray-600 dark:text-gray-300"
+                  className="max-w-40 truncate text-sm text-gray-600 dark:text-gray-300"
                   title={user.email}
                 >
                   {user.email}
@@ -198,7 +198,7 @@ export default function NavBar({ initialUser = null }: NavBarProps) {
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex min-h-[44px] items-center justify-center rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                    className={`flex min-h-11 items-center justify-center rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
                         : "bg-gray-50 text-gray-700 hover:bg-gray-100 dark:bg-gray-700/50 dark:text-gray-200 dark:hover:bg-gray-700"
@@ -212,7 +212,7 @@ export default function NavBar({ initialUser = null }: NavBarProps) {
               {user && (
                 <div className="col-span-2 mt-2 border-t border-gray-200 pt-3 dark:border-gray-700">
                   {algorithm && (
-                    <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3">
+                    <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
                       <span className="text-sm text-gray-600 dark:text-gray-300">
                         Scheduling algorithm
                       </span>
@@ -227,7 +227,7 @@ export default function NavBar({ initialUser = null }: NavBarProps) {
                             type="button"
                             onClick={() => handleAlgorithmChange(algo)}
                             aria-pressed={algorithm === algo}
-                            className={`min-h-[40px] rounded-md px-3 text-sm font-medium transition-colors ${
+                            className={`min-h-10 rounded-md px-3 text-sm font-medium transition-colors ${
                               algorithm === algo
                                 ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
                                 : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/60"
@@ -249,7 +249,7 @@ export default function NavBar({ initialUser = null }: NavBarProps) {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="flex min-h-[44px] items-center rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                      className="flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
                     >
                       Sign out
                     </button>

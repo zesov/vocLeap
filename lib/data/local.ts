@@ -6,6 +6,7 @@ import {
   getHistoryPage,
   getNewWords,
   getStats,
+  getWordByText,
   getWordHistory,
   getWordsPage,
   saveWordLocal,
@@ -16,7 +17,7 @@ import { getReviewState, submitReviewLocal } from "../local-db/submit-review";
 import { previewFsrsIntervals } from "../srs/fsrs";
 import { resolveFsrsState, scheduleReview } from "../srs/schedule";
 import { resolveClientTimezone } from "../timezone";
-import type { DataApi } from "./api";
+import type { DataApi, SaveWordResult } from "./api";
 import type { IntervalPreview, Rating, SrsAlgorithm } from "./types";
 
 const RATINGS: Rating[] = ["again", "hard", "good", "easy"];
@@ -111,12 +112,14 @@ export function createLocalData(
       return result;
     },
 
-    async saveWord(input) {
+    async saveWord(input): Promise<SaveWordResult> {
       // Local-first, works offline: the word row and its sync op are written
       // in one atomic batch and pushed as soon as connectivity allows.
+      const existing = await getWordByText(db, input.word);
+      const isNew = !existing;
       const saved = await saveWordLocal(db, input);
       notify();
-      return saved;
+      return { word: saved, isNew };
     },
 
     async saveWords(entries) {

@@ -168,7 +168,7 @@ export default function ReviewHistoryPage() {
                       <td className="p-1 font-medium text-gray-900 dark:text-white whitespace-nowrap">
                         {entry.word}
                       </td>
-                      <td className="p-1 text-gray-600 dark:text-gray-300 max-w-xs break-words whitespace-normal">{entry.translation}</td>
+                      <td className="p-1 text-gray-600 dark:text-gray-300 max-w-xs wrap-break-word whitespace-normal">{entry.translation}</td>
                       <td className="p-1 whitespace-nowrap">
                         <span className={`font-medium ${ratingInfo.color}`}>
                           {ratingInfo.label}
