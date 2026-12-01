@@ -1,3 +1,4 @@
+import type { DictionaryDefinition } from "../data/types";
 import type {
   HistoryPayload,
   ReviewPayload,
@@ -16,7 +17,25 @@ function nullableNum(value: unknown): number | null {
   return value === null || value === undefined ? null : Number(value);
 }
 
-function jsonArray(value: unknown): string[] {
+function jsonArray(value: unknown): DictionaryDefinition[] {
+  if (value === null || value === undefined) return [];
+  try {
+    const parsed = JSON.parse(String(value));
+    if (!Array.isArray(parsed)) return [];
+    // Backward compat: check if it's the old string[] format or new DictionaryDefinition[] format
+    if (parsed.length === 0) return [];
+    if (typeof parsed[0] === "string") {
+      // Old format: string[] - convert to DictionaryDefinition[] for consistency
+      return parsed.map((s: string) => ({ partOfSpeech: "", definition: s, examples: [] }));
+    }
+    // New format: DictionaryDefinition[]
+    return parsed as DictionaryDefinition[];
+  } catch {
+    return [];
+  }
+}
+
+function jsonStringArray(value: unknown): string[] {
   if (value === null || value === undefined) return [];
   try {
     const parsed = JSON.parse(String(value));
@@ -34,7 +53,7 @@ export function wordRowToPayload(row: Record<string, unknown>): WordPayload {
     word: str(row.word),
     translation: str(row.translation),
     definitions: jsonArray(row.definitions),
-    examples: jsonArray(row.examples),
+    examples: jsonStringArray(row.examples),
     phonetic: nullableStr(row.phonetic),
     audioUrl: nullableStr(row.audio_url),
     sourceLanguage: str(row.source_language) || "en",

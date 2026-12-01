@@ -71,7 +71,7 @@ export async function backfillBareWords(
       });
       await updateWordLocal(db, candidate.uuid, {
         translation: result.translation,
-        definitions: result.definitions.map((def) => def.definition),
+        definitions: result.definitions,
         examples: result.definitions.flatMap((def) => def.examples),
         phonetic: result.phonetic,
         audioUrl: result.audioUrl,

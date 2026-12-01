@@ -7,6 +7,7 @@ import { SortSelect } from "@/components/ui/SortSelect";
 import { formatPhonetic } from "@/lib/format/phonetic";
 import { useSyncDataVersion } from "@/lib/data/data-version";
 import { useData } from "@/lib/data/use-data";
+import type { DictionaryDefinition } from "@/lib/data/types";
 
 const ITEMS_PER_PAGE = 30;
 
@@ -23,7 +24,7 @@ interface WordItem {
   id: number;
   word: string;
   translation: string;
-  definitions?: string[];
+  definitions?: DictionaryDefinition[];
   phonetic?: string;
   created_at?: string;
   createdAt?: string;

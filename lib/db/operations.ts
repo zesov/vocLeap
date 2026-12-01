@@ -5,6 +5,22 @@ import {
   type ReviewStateSnapshot,
 } from "@/lib/srs/fsrs";
 import { uuidv7 } from "@/lib/uuid";
+import type { DictionaryDefinition } from "@/lib/data/types";
+
+export function parseDefinitions(value: string | null): DictionaryDefinition[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    if (parsed.length === 0) return [];
+    if (typeof parsed[0] === "string") {
+      return parsed.map((s: string) => ({ partOfSpeech: "", definition: s, examples: [] }));
+    }
+    return parsed as DictionaryDefinition[];
+  } catch {
+    return [];
+  }
+}
 
 export type SrsAlgorithm = "sm2" | "fsrs";
 
@@ -17,7 +33,7 @@ export interface Word {
   id?: number;
   word: string;
   translation: string;
-  definitions: string[];
+  definitions: DictionaryDefinition[];
   examples: string[];
   phonetic?: string;
   audioUrl?: string;
@@ -158,7 +174,7 @@ function wordFromRow(r: WordRow): Word {
     id: r.id,
     word: r.word,
     translation: r.translation,
-    definitions: JSON.parse(String(r.definitions || "[]")),
+    definitions: parseDefinitions(r.definitions),
     examples: JSON.parse(String(r.examples || "[]")),
     phonetic: r.phonetic ?? undefined,
     audioUrl: r.audio_url ?? undefined,
@@ -446,7 +462,7 @@ export async function getDueReviews(
       id: r.word_id,
       word: r.word,
       translation: r.translation,
-      definitions: JSON.parse(String(r.definitions || "[]")),
+      definitions: parseDefinitions(r.definitions),
       examples: JSON.parse(String(r.examples || "[]")),
       phonetic: r.phonetic ?? undefined,
       audioUrl: r.audio_url ?? undefined,
@@ -483,7 +499,7 @@ export async function getNewWords(
       id: r.word_id,
       word: r.word,
       translation: r.translation,
-      definitions: JSON.parse(String(r.definitions || "[]")),
+      definitions: parseDefinitions(r.definitions),
       examples: JSON.parse(String(r.examples || "[]")),
       phonetic: r.phonetic ?? undefined,
       audioUrl: r.audio_url ?? undefined,

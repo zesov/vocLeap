@@ -179,7 +179,7 @@ export function DictionaryLookup({ initialWord = "" }: DictionaryLookupProps) {
       await data.saveWord({
         word: result.word,
         translation: result.translation,
-        definitions: result.definitions.map(d => d.definition),
+        definitions: result.definitions,
         examples: result.definitions.flatMap(d => d.examples),
         phonetic: result.phonetic,
         audioUrl: result.audioUrl,

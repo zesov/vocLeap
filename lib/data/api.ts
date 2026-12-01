@@ -1,4 +1,5 @@
 import type {
+  DictionaryDefinition,
   DictionaryResult,
   HistoryEntry,
   HistoryPage,
@@ -36,7 +37,7 @@ export interface DataApi {
   saveWord(input: {
     word: string;
     translation: string;
-    definitions?: string[];
+    definitions?: DictionaryDefinition[];
     examples?: string[];
     phonetic?: string;
     audioUrl?: string;
@@ -47,7 +48,7 @@ export interface DataApi {
     entries: Array<{
       word: string;
       translation: string;
-      definitions?: string[];
+      definitions?: DictionaryDefinition[];
       examples?: string[];
       phonetic?: string;
       audioUrl?: string;

@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Product Hunt launch preparation** — Updated README with launch-ready messaging, screenshots, and privacy/security highlights. Added Product Hunt badge and embed.
+
+## [0.11.0] - 2026-11-27 (Product Hunt Launch)
+
+### Added
+- **Offline-first PWA with full local SQLite** — Review vocabulary on the subway, sync when back online
+- **Switchable SRS algorithms** — SM-2 (default) or FSRS per user, with interval previews on rating buttons
+- **Cross-device review queue sync** — Your position in the review queue persists across devices
+- **Wiktionary-powered dictionary** — Multilingual definitions, IPA phonetics, examples, audio — no account needed
+- **Batch word import** — Drop in `.txt`, `.json`, or `.csv` word lists
+- **Self-hostable on your own infrastructure** — Vercel + Turso, or any Node.js host with SQLite
+
+### Changed
+- **Complete architecture rewrite** — Client-side WASM SQLite in a Web Worker, local-first writes with oplog-based sync
+- **Region-colocated Vercel functions** — Sub-millisecond database latency via `sin1` colocated with Turso
+
+### Fixed
+- **Offline navigation hijack** — Service worker no longer reloads the wrong page on network changes
+- **iOS database corruption** — OPFS pool preserved on init failure, short-read truncation patched
+- **Sync pause recovery** — Rejected ops can be discarded to unblock the queue
+
 ## [0.10.3] - 2026-11-18
 
 ### Added

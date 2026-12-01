@@ -4,6 +4,8 @@ Vocleap runs anywhere Next.js runs. The default configuration uses a local
 SQLite file and needs zero external services; production deployments typically
 use [Turso](https://turso.tech) (hosted libSQL) on Vercel.
 
+> **Quick deploy:** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzesov%2FvocLeap&env=DB_MODE,TURSO_URL,TURSO_AUTH_TOKEN,OWNER_EMAIL&envDescription=Database%20configuration%20for%20production&envLink=https%3A%2F%2Fgithub.com%2Fzesov%2FvocLeap%2Fblob%2Fmain%2Fdocs%2Fself-hosting.md&project-name=vocleap&repo-name=vocLeap)
+
 ## Requirements
 
 - [Bun](https://bun.sh) 1.2+ (Node 26 LTS also works)
