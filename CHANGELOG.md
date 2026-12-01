@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Next.js 16.4.6 / React 19.3.1** — Bumped from Next.js 16.4.3 (React 19.3.0) to patch 16.4.6 with React 19.3.1; Turbopack remains the default bundler (`package.json`, `bun.lock`).
+
+### Fixed
+- **Dictionary definitions now preserve full structure** — `partOfSpeech` and per-definition `examples` are no longer lost when saving a word from the dictionary. The `definitions` field is now stored as `DictionaryDefinition[]` (object with `partOfSpeech`, `definition`, `examples[]`) instead of a flat `string[]`. Backward-compatible parsing converts legacy `string[]` entries on read. Review sessions and the Words page now render definitions grouped by part of speech with their associated examples (`lib/db/operations.ts`, `lib/local-db/operations.ts`, `lib/local-db/payloads.ts`, `lib/sync/server-pull.ts`, `lib/sync/types.ts`, `lib/data/types.ts`, `components/DictionaryLookup.tsx`, `components/ReviewSession.tsx`, `app/(app)/words/page.tsx`, `lib/local-db/backfill.ts`, `app/api/reviews/route.ts`).
+
 ## [0.11.0] - 2026-12-01
 
 ### Added
