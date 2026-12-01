@@ -12,6 +12,7 @@ import type {
   WordRecord,
   WordsPage,
 } from "./types";
+import type { SaveWordResult } from "./api";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -129,8 +130,29 @@ export function createRemoteData(fetchImpl: typeof fetch = fetch): DataApi {
       return { wordId, response };
     },
 
-    saveWord(input) {
-      return post<WordRecord>("/api/words", input);
+    async saveWord(input): Promise<SaveWordResult> {
+      const response = await fetchWithTimeout(
+        "/api/words",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(input),
+        },
+        DEFAULT_TIMEOUT_MS
+      );
+      if (!response.ok) {
+        let message = `Request failed with ${response.status}`;
+        try {
+          const body = (await response.json()) as { error?: string };
+          if (body.error) message = body.error;
+        } catch {
+          // keep the status-based message
+        }
+        throw new ApiError(message, response.status);
+      }
+      const word = (await response.json()) as WordRecord;
+      return { word, isNew: response.status === 201 };
     },
 
     translate({ word, sourceLanguage, targetLanguage }) {

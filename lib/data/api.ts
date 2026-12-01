@@ -15,6 +15,11 @@ import type {
   WordsPage,
 } from "./types";
 
+export interface SaveWordResult {
+  word: WordRecord;
+  isNew: boolean;
+}
+
 export interface DataApi {
   getWords(options: {
     limit: number;
@@ -43,7 +48,7 @@ export interface DataApi {
     audioUrl?: string;
     sourceLanguage: string;
     targetLanguage: string;
-  }): Promise<WordRecord>;
+  }): Promise<SaveWordResult>;
   saveWords(
     entries: Array<{
       word: string;

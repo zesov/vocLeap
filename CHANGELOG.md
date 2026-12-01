@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Tailwind CSS warnings eliminated** — Replaced arbitrary values with standard utilities across `NavBar.tsx`, `PWAInstallPrompt.tsx`, and `review-history/page.tsx`:
+  - `max-w-[160px]` → `max-w-40`
+  - `min-h-[44px]` → `min-h-11` (3×)
+  - `min-h-[40px]` → `min-h-10`
+  - `flex-shrink-0` → `shrink-0` (5×)
+  - `break-words` → `wrap-break-word`
+
+### Improved
+- **Review History mobile layout** — Card-based layout on `< 768px` viewports; desktop retains the 7-column table. Cards show word, translation, rating prominently with secondary metadata (interval, reps, ease/FSRS) as wrapping chips. Implemented via `md:hidden` / `hidden md:block` — no JS breakpoint logic, zero hydration risk.
+
+## [0.11.1] - 2026-12-01
+
 ### Changed
 - **Next.js 16.4.6 / React 19.3.1** — Bumped from Next.js 16.4.3 (React 19.3.0) to patch 16.4.6 with React 19.3.1; Turbopack remains the default bundler (`package.json`, `bun.lock`).
 

@@ -142,7 +142,43 @@ export default function ReviewHistoryPage() {
         )
       ) : (
         <>
-          <div className="overflow-x-auto">
+          {/* Mobile: Card layout */}
+          <div className="md:hidden space-y-3">
+            {history.map((entry: HistoryEntry) => {
+              const ratingInfo = RATING_LABELS[entry.rating] || RATING_LABELS[0];
+              const isFsrs = entry.algorithm === "fsrs" && entry.snapshot;
+              return (
+                <Card key={entry.uuid ?? entry.id} variant="outlined" className="p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-gray-900 dark:text-white truncate">{entry.word}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">{entry.translation}</p>
+                    </div>
+                    <span className={`font-medium ${ratingInfo.color} whitespace-nowrap shrink-0`}>
+                      {ratingInfo.label}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                    <span>{new Date(entry.reviewedAt).toLocaleString()}</span>
+                    <span>Interval: {entry.newInterval} day{entry.newInterval !== 1 ? "s" : ""}</span>
+                    <span>Reps: {entry.newRepetitions}</span>
+                    {isFsrs && entry.snapshot ? (
+                      <span>
+                        S {entry.snapshot.before.stability.toFixed(1)}→{entry.snapshot.after.stability.toFixed(1)} · D {entry.snapshot.before.difficulty.toFixed(1)}→{entry.snapshot.after.difficulty.toFixed(1)}
+                      </span>
+                    ) : (
+                      <span>
+                        Ease {entry.previousEaseFactor.toFixed(2)}→{entry.newEaseFactor.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Desktop: Table layout */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700">
@@ -157,8 +193,6 @@ export default function ReviewHistoryPage() {
               </thead>
               <tbody>
                 {history.map((entry: HistoryEntry) => {
-                  // Fallback covers legacy/garbage values (1–2 never occur in
-                  // current data; classic SM-2 treats them as failed recall).
                   const ratingInfo = RATING_LABELS[entry.rating] || RATING_LABELS[0];
                   return (
                     <tr
@@ -168,7 +202,7 @@ export default function ReviewHistoryPage() {
                       <td className="p-1 font-medium text-gray-900 dark:text-white whitespace-nowrap">
                         {entry.word}
                       </td>
-                      <td className="p-1 text-gray-600 dark:text-gray-300 max-w-xs break-words whitespace-normal">{entry.translation}</td>
+                      <td className="p-1 text-gray-600 dark:text-gray-300 max-w-xs wrap-break-word whitespace-normal">{entry.translation}</td>
                       <td className="p-1 whitespace-nowrap">
                         <span className={`font-medium ${ratingInfo.color}`}>
                           {ratingInfo.label}

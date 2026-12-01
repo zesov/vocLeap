@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { formatPhonetic } from "@/lib/format/phonetic";
 import { ApiError, isTimeoutError } from "@/lib/data";
 import { useData } from "@/lib/data/use-data";
+import type { SaveWordResult } from "@/lib/data/api";
 
 interface LookupSource {
   id: "wiktionary" | "google-translate";
@@ -176,7 +177,7 @@ export function DictionaryLookup({ initialWord = "" }: DictionaryLookupProps) {
     setSaveRequiresAuth(false);
 
     try {
-      await data.saveWord({
+      const saveResult: SaveWordResult = await data.saveWord({
         word: result.word,
         translation: result.translation,
         definitions: result.definitions,
@@ -186,7 +187,7 @@ export function DictionaryLookup({ initialWord = "" }: DictionaryLookupProps) {
         sourceLanguage: result.sourceLanguage,
         targetLanguage: result.targetLanguage,
       });
-      setSaveMessage("Word saved successfully!");
+      setSaveMessage(saveResult.isNew ? "Word saved successfully!" : "Word updated successfully!");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setSaveRequiresAuth(true);
