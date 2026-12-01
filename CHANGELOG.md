@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-01
+
 ### Changed
 - **Next.js 16.4.6 / React 19.3.1** — Bumped from Next.js 16.4.3 (React 19.3.0) to patch 16.4.6 with React 19.3.1; Turbopack remains the default bundler (`package.json`, `bun.lock`).
 
