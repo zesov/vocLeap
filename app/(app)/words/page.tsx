@@ -151,11 +151,11 @@ export default function WordsPage() {
       },
       { threshold: 0.1 }
     );
-    
+
     if (observerRef.current) {
       observer.observe(observerRef.current);
     }
-    
+
     return () => observer.disconnect();
   }, [handleLoadMore]);
 
@@ -295,7 +295,7 @@ export default function WordsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="max-w-4xl px-4 sm:px-6 py-6 sm:py-8">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">My Words</h1>
@@ -389,7 +389,7 @@ export default function WordsPage() {
               </Card>
             ))}
           </div>
-          
+
           {hasMore && (
             <div className="flex justify-center py-8">
               <div className="flex items-center space-x-2">
