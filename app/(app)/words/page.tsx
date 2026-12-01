@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { SortSelect } from "@/components/ui/SortSelect";
+import { Input } from "@/components/ui/Input";
 import { formatPhonetic } from "@/lib/format/phonetic";
 import { useSyncDataVersion } from "@/lib/data/data-version";
 import { useData } from "@/lib/data/use-data";
@@ -37,11 +38,82 @@ function isSortOption(value: unknown): value is SortOption {
   );
 }
 
+function SkeletonCard() {
+  return (
+    <Card variant="outlined" className="animate-pulse">
+      <CardContent className="pt-6 space-y-3">
+        <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />
+        <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/3" />
+        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/4" />
+      </CardContent>
+    </Card>
+  );
+}
+
+function WordCard({ word }: { word: WordItem }) {
+  return (
+    <Card key={word.id} variant="outlined" className="hover:border-blue-300 transition-colors">
+      <CardContent className="pt-6">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white">{word.word}</h3>
+        {word.phonetic && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {formatPhonetic(word.phonetic)}
+          </p>
+        )}
+        <p className="text-blue-600 dark:text-blue-400 font-medium">{word.translation}</p>
+        {word.definitions && word.definitions.length > 0 && (
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{word.definitions.slice(0, 2).join(", ")}</p>
+        )}
+        <p className="text-xs text-gray-400 mt-3">Saved: {new Date((word.created_at || word.createdAt) as string).toLocaleDateString()}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function EmptyState({ debouncedSearch }: { debouncedSearch: string }) {
+  return (
+    <Card variant="outlined" className="col-span-full">
+      <CardContent className="py-12 text-center">
+        <p className="text-gray-500 dark:text-gray-400">
+          {debouncedSearch
+            ? `No results for "${debouncedSearch}". Try a different search.`
+            : "No words saved yet. Look up words in the dictionary or import from Google Translate above!"}
+        </p>
+        {!debouncedSearch && typeof navigator !== "undefined" && navigator.onLine === false && (
+          <p className="text-sm text-blue-600 dark:text-blue-400 mt-3">
+            You&apos;re offline — your words will appear here after the
+            first sync.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function LoadMoreTrigger({ hasMore, loadingMore, onClick }: { hasMore: boolean; loadingMore: boolean; onClick: () => void }) {
+  if (!hasMore) return null;
+  return (
+    <div className="col-span-full flex justify-center py-8">
+      <div className="flex items-center space-x-2">
+        <div className="w-3 h-3 bg-blue-600 rounded-full animate-pulse" />
+        <span className="text-sm text-gray-600 dark:text-gray-400">Loading more words...</span>
+      </div>
+      <Button
+        variant="outline"
+        className="ml-4"
+        onClick={onClick}
+        disabled={loadingMore}
+      >
+        Load More
+      </Button>
+    </div>
+  );
+}
+
 export default function WordsPage() {
   const data = useData();
-  // Bumped whenever a background sync pull merges server data. An offline
-  // cold start shows an empty list first; this re-fetches it once the first
-  // pull fills the local file.
   const dataVersion = useSyncDataVersion();
   const [words, setWords] = useState<WordItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,19 +121,15 @@ export default function WordsPage() {
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [sort, setSort] = useState<SortOption>("date_desc");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{ imported: number; failed: number; total: number; message: string } | null>(null);
   const observerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // True while we have cards on screen: a re-fetch (e.g. the remote→local
-  // transition) must swap data silently instead of flashing the empty state.
   const hasDataRef = useRef(false);
-  // Guards against out-of-order responses (older request finishing last).
   const requestSeqRef = useRef(0);
-  // The fetch effect below must use the live sort without depending on it:
-  // depending on `sort` would make every sort change re-run the effect and
-  // clobber the list handleSortChange just fetched.
   const sortRef = useRef(sort);
   useEffect(() => {
     sortRef.current = sort;
@@ -77,7 +145,6 @@ export default function WordsPage() {
       if (append) {
         setLoadingMore(true);
       } else {
-        // Only show the spinner when there is nothing on screen yet.
         if (!hasDataRef.current) {
           setLoading(true);
         }
@@ -89,7 +156,7 @@ export default function WordsPage() {
           offset: nextOffset,
           sort: nextSort,
         });
-        if (seq !== requestSeqRef.current) return; // a newer request won
+        if (seq !== requestSeqRef.current) return;
         setWords((prev) => {
           const next = append ? [...prev, ...page.words] : page.words;
           hasDataRef.current = next.length > 0;
@@ -113,17 +180,18 @@ export default function WordsPage() {
     [data]
   );
 
-  // Fetches the first page. Re-runs when `data` changes identity (the
-  // remote→local transition) and when a sync pull merges data into an empty
-  // list (dataVersion) — the swap is silent because hasDataRef is set, so the
-  // already-visible cards never blank out. Once cards are on screen neither
-  // transition may rebuild the list at all: a fresh page-1 fetch would clobber
-  // the active sort and scroll position; only a page that still has nothing
-  // to show (offline cold start, failed fetch) re-fetches.
   useEffect(() => {
     if (hasDataRef.current) return;
     fetchWords(0, false, sortRef.current);
   }, [fetchWords, dataVersion]);
+
+  // Debounce search input
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => clearTimeout(timeout);
+  }, [search]);
 
   const handleLoadMore = useCallback(() => {
     if (hasMore && !loadingMore && !loading) {
@@ -151,13 +219,20 @@ export default function WordsPage() {
       },
       { threshold: 0.1 }
     );
-
     if (observerRef.current) {
       observer.observe(observerRef.current);
     }
-
     return () => observer.disconnect();
   }, [handleLoadMore]);
+
+  // Client-side search filtering
+  const filteredWords = useMemo(() => {
+    if (!debouncedSearch) return words;
+    const query = debouncedSearch.toLowerCase();
+    return words.filter(
+      (w) => w.word.toLowerCase().includes(query) || w.translation.toLowerCase().includes(query)
+    );
+  }, [words, debouncedSearch]);
 
   const parseImportText = (text: string): Array<{ word: string; translation: string }> => {
     const trimmed = text.trim();
@@ -265,9 +340,6 @@ export default function WordsPage() {
         return;
       }
 
-      // Local-first when the local DB is ready (works offline: rows + sync
-      // ops are written to the device and pushed when connectivity returns);
-      // otherwise the remote bulk POST.
       const result = await data.saveWords(entries);
 
       if (result.imported > 0) {
@@ -293,6 +365,18 @@ export default function WordsPage() {
       e.target.value = "";
     }
   };
+
+  // Grid content: skeleton / empty / words
+  const gridContent = loading
+    ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
+    : filteredWords.length === 0
+    ? <EmptyState debouncedSearch={debouncedSearch} />
+    : (
+      <>
+        {filteredWords.map((word) => <WordCard key={word.id} word={word} />)}
+        <LoadMoreTrigger hasMore={hasMore} loadingMore={loadingMore} onClick={handleLoadMore} />
+      </>
+    );
 
   return (
     <div className="max-w-4xl px-4 sm:px-6 py-6 sm:py-8">
@@ -329,6 +413,16 @@ export default function WordsPage() {
           />
         </div>
 
+        <div className="w-full sm:w-64">
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by word or translation..."
+            label="Search Words"
+            className="w-full"
+          />
+        </div>
+
         {error && (
           <Card variant="destructive" className="w-full mt-4">
             <CardContent className="p-4">
@@ -354,61 +448,12 @@ export default function WordsPage() {
         )}
       </div>
 
-      {loading ? (
-        <div className="text-center py-12 text-gray-500">Loading...</div>
-      ) : words.length === 0 ? (
-        <Card variant="outlined">
-          <CardContent className="py-12 text-center">
-            <p className="text-gray-500 dark:text-gray-400">No words saved yet. Look up words in the dictionary or import from Google Translate above!</p>
-            {typeof navigator !== "undefined" && navigator.onLine === false && (
-              <p className="text-sm text-blue-600 dark:text-blue-400 mt-3">
-                You&apos;re offline — your words will appear here after the
-                first sync.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[calc(100vh-300px)]">
-            {words.map((word) => (
-              <Card key={word.id} variant="outlined" className="hover:border-blue-300 transition-colors">
-                <CardContent className="pt-6">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">{word.word}</h3>
-                  {word.phonetic && (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatPhonetic(word.phonetic)}
-                    </p>
-                  )}
-                  <p className="text-blue-600 dark:text-blue-400 font-medium">{word.translation}</p>
-                  {word.definitions && word.definitions.length > 0 && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{word.definitions.slice(0, 2).join(", ")}</p>
-                  )}
-                  <p className="text-xs text-gray-400 mt-3">Saved: {new Date((word.created_at || word.createdAt) as string).toLocaleDateString()}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      {/* Grid container NEVER unmounts — stable width for header above */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[calc(100vh-300px)]">
+        {gridContent}
+      </div>
 
-          {hasMore && (
-            <div className="flex justify-center py-8">
-              <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-blue-600 rounded-full animate-pulse" />
-                <span className="text-sm text-gray-600 dark:text-gray-400">Loading more words...</span>
-              </div>
-              <Button
-                variant="outline"
-                className="ml-4"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-              >
-                Load More
-              </Button>
-            </div>
-          )}
-          <div ref={observerRef} className="h-10" />
-        </>
-      )}
+      <div ref={observerRef} className="h-10" />
     </div>
   );
 }
