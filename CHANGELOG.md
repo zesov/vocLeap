@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-01
+
 ### Fixed
 - **Tailwind CSS warnings eliminated** — Replaced arbitrary values with standard utilities across `NavBar.tsx`, `PWAInstallPrompt.tsx`, and `review-history/page.tsx`:
   - `max-w-[160px]` → `max-w-40`
