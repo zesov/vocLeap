@@ -1,0 +1,24 @@
+{
+  "languages": {
+    "CSS": {
+      "enable_language_server": true,
+      "language_servers": [
+        "tailwindcss-intellisense-css",
+        "!vscode-css-language-server",
+        "..."
+      ]
+    },
+    "TypeScript": {
+      "enable_language_server": true,
+      "language_servers": ["vtsls", "!typescript-language-server", "..."]
+    },
+    "TSX": {
+      "enable_language_server": true,
+      "language_servers": ["vtsls", "!typescript-language-server", "..."]
+    },
+    "JavaScript": {
+      "enable_language_server": true,
+      "language_servers": ["vtsls", "!typescript-language-server", "..."]
+    }
+  }
+}
