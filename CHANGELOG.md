@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-01
+
 ### Added
 - **Product Hunt launch preparation** — Updated README with launch-ready messaging, screenshots, and privacy/security highlights. Added Product Hunt badge and embed.
 
