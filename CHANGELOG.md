@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
 ### Restored
 - **Search on My Words & Review History pages** — Added search input with debounced client-side filtering (by word/translation). The backend doesn't yet support server-side search, so filtering is done in-memory for now.
 
