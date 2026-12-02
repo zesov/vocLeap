@@ -418,7 +418,6 @@ export default function WordsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by word or translation..."
-            label="Search Words"
             className="w-full"
           />
         </div>
