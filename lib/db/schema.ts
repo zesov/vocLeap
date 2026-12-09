@@ -16,6 +16,7 @@ const SCHEMA_INSPECT_SQL = `
   SELECT
     (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'user_review_meta') AS has_user_review_meta,
     (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'srs_algorithm') AS users_srs_algorithm,
+    (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'firebase_uid') AS users_firebase_uid,
     (SELECT COUNT(*) FROM pragma_table_info('reviews') WHERE name = 'stability') AS reviews_stability,
     (SELECT COUNT(*) FROM pragma_table_info('reviews') WHERE name = 'difficulty') AS reviews_difficulty,
     (SELECT COUNT(*) FROM pragma_table_info('reviews') WHERE name = 'fsrs_state') AS reviews_fsrs_state,
@@ -38,12 +39,14 @@ const SCHEMA_INSPECT_SQL = `
     (SELECT COUNT(*) FROM pragma_table_info('words') WHERE name = 'deleted_at') AS words_deleted_at,
     (SELECT COUNT(*) FROM pragma_table_info('review_history') WHERE name = 'uuid') AS review_history_uuid,
     (SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'idx_words_uuid') AS idx_words_uuid,
-    (SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'idx_review_history_uuid') AS idx_review_history_uuid
+    (SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'idx_review_history_uuid') AS idx_review_history_uuid,
+    (SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'idx_users_firebase_uid') AS idx_users_firebase_uid
 `;
 
 const SCHEMA_FLAG_KEYS = [
   "has_user_review_meta",
   "users_srs_algorithm",
+  "users_firebase_uid",
   "reviews_stability",
   "reviews_difficulty",
   "reviews_fsrs_state",
@@ -67,6 +70,7 @@ const SCHEMA_FLAG_KEYS = [
   "review_history_uuid",
   "idx_words_uuid",
   "idx_review_history_uuid",
+  "idx_users_firebase_uid",
 ] as const;
 
 type SchemaFlags = Partial<Record<(typeof SCHEMA_FLAG_KEYS)[number], number>>;
@@ -229,6 +233,7 @@ const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_review_history_reviewed ON review_history(reviewed_at DESC, id DESC)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_words_uuid ON words(uuid)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_review_history_uuid ON review_history(uuid)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid ON users(firebase_uid)`,
 ];
 
 /**
@@ -245,6 +250,9 @@ function buildDdlStatements(
     statements.push(
       `ALTER TABLE users ADD COLUMN srs_algorithm TEXT NOT NULL DEFAULT 'sm2'`
     );
+  }
+  if (!flag(flags, "users_firebase_uid")) {
+    statements.push(`ALTER TABLE users ADD COLUMN firebase_uid TEXT`);
   }
   if (!flag(flags, "reviews_stability")) {
     statements.push(`ALTER TABLE reviews ADD COLUMN stability REAL`);
@@ -316,6 +324,7 @@ function buildDdlStatements(
  */
 const COLUMN_MIGRATIONS: Array<{ table: string; column: string; ddl: string }> = [
   { table: "users", column: "srs_algorithm", ddl: `ALTER TABLE users ADD COLUMN srs_algorithm TEXT NOT NULL DEFAULT 'sm2'` },
+  { table: "users", column: "firebase_uid", ddl: `ALTER TABLE users ADD COLUMN firebase_uid TEXT` },
   { table: "reviews", column: "stability", ddl: `ALTER TABLE reviews ADD COLUMN stability REAL` },
   { table: "reviews", column: "difficulty", ddl: `ALTER TABLE reviews ADD COLUMN difficulty REAL` },
   { table: "reviews", column: "fsrs_state", ddl: `ALTER TABLE reviews ADD COLUMN fsrs_state INTEGER` },
