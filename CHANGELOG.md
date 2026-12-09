@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-09
+
 ### Added
 - **Firebase authentication** — Google and email/password sign-in through Firebase Auth, with automatic linking of a Firebase identity to an existing local account by email. Local email/password sign-in stays as a fallback when Firebase is not configured, and the sign-in forms hide while offline (sign-in needs the network in both modes).
 
